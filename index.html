@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Окупаемость медоборудования</title>
+<meta name="claude:search" content="Мобильный калькулятор окупаемости медицинского оборудования для клиник, в стиле Telegram Mini App. Пользователь выбирает услугу, вводит цену эндоскопической системы, цену процедуры и расходы и сразу видит срок окупаемости с учётом сезонности, Рамадана, сценариев и рисков. Тёмно-синий и оранжевый интерфейс с графиками и примером отчёта.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1520);--ink:light-dark(#10192a,#e9eef5);--mute:light-dark(#5d6878,#9aa6b6);--line:light-dark(#e3e8ef,#223044);--soft:light-dark(#f2f5f9,#162132);--navy:#16263D;--or:#E8742F;--bl:light-dark(#2f63a0,#79a7de);--ok:light-dark(#1f7a4d,#5cc690)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:0 16px 40px}
+h1{font-size:30px;line-height:1.08;margin:18px 0 8px;font-weight:700}
+h2{font-size:19px;margin:28px 0 10px;font-weight:600}
+.mute{color:var(--mute)}.small{font-size:13px}
+button,input,select{font:inherit}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--or);color:#fff;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.alt{background:var(--soft);color:var(--ink)}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff;padding:12px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.top span:last-child{font-weight:400;opacity:.8}
+</style>
+<div class="top"><span>Азиза · бизнес-аналитика в медицине</span><span>демо</span></div>
+
+<main>
+<section id="v-menu">
+<style>
+.svc{display:grid;gap:10px;margin-top:18px}
+.card{text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--bg);text-align:start;color:var(--ink);width:100%;cursor:pointer}
+.card b{font-size:17px;font-weight:600}
+.card .tag{grid-row:1/3;grid-column:2;font-size:13px;font-weight:600;padding:6px 10px;border-radius:99px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.card.live{background:var(--navy);color:#fff;border-color:var(--navy)}
+.card.live .mute{color:#c4cfdd}.card.live .tag{background:var(--or);color:#fff}
+</style>
+<h1>Окупится ли ваше медицинское оборудование?</h1>
+<p class="mute">Расчёт с учётом сезонности, Рамадана, ремонта и курса доллара. Пять минут — и вы видите срок окупаемости своей клиники.</p>
+<div class="svc" id="svc"></div>
+</section>
+
+<section id="v-calc" hidden>
+<style>
+.back{background:none;border:0;color:var(--bl);padding:12px 0 0;cursor:pointer;font-weight:500}
+.hero{background:var(--navy);color:#fff;border-radius:18px;padding:18px;margin-top:12px}
+.hero .big{font-size:52px;line-height:1;font-weight:700;color:var(--or)}
+.hero .big small{font-size:20px;color:#fff;font-weight:500}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.kp div{background:#ffffff14;border-radius:10px;padding:8px}
+.kp b{display:block;font-size:17px}.kp span{font-size:13px;color:#c4cfdd;line-height:1.25;display:block}
+.flds{display:grid;gap:10px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.f label{font-size:15px;line-height:1.25}.f label i{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.f input{width:100%;height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 10px;text-align:end;background:var(--soft);color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:42px;border:0;border-radius:9px;background:none;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--bg);font-weight:600;box-shadow:0 1px 3px #0002}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;min-height:44px}
+.tog input{width:22px;height:22px;accent-color:var(--or)}
+details{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.stk{position:sticky;top:0;z-index:5;margin:14px -16px 0;padding:10px 16px;background:var(--navy);color:#fff;display:flex;justify-content:space-between;gap:10px;font-size:14px;box-shadow:0 4px 10px #0003}
+.stk span{display:grid;line-height:1.25;color:#c4cfdd;font-size:13px}.stk b{color:var(--or);font-size:20px;white-space:nowrap}
+.fl{animation:fl .8s}@keyframes fl{0%{background:var(--or);color:#fff}100%{}}
+
+</style>
+<button class="back" data-go="menu">← Все услуги</button>
+<h1>Окупаемость эндоскопической системы</h1>
+<p class="note">Заполнено цифрами условной ташкентской клиники. Замените на свои — результат пересчитается сразу.</p>
+<div class="hero" aria-live="polite">
+<div class="small" style="color:#c4cfdd">Срок окупаемости</div>
+<div class="big" id="pb">—</div>
+<div class="small" id="pbr" style="color:#c4cfdd"></div>
+<div class="kp">
+<div><b id="k1">—</b><span>прибыль за первый год</span></div>
+<div><b id="k2">—</b><span>процедур в день — точка безубыточности</span></div>
+<div><b id="k3">—</b><span>себестоимость одной процедуры</span></div>
+</div>
+</div>
+
+<div class="stk" aria-live="polite"><span>Окупаемость<b id="s1">—</b></span><span>Прибыль за 1-й год, сум<b id="s2">—</b></span></div>
+<h2>Ваши цифры</h2>
+<p class="note">Меняйте любую цифру — строка сверху и графики ниже пересчитываются сразу.</p>
+<div class="flds" id="main"></div>
+
+<h2>Сезонность</h2>
+<div class="seg" id="seg" role="group" aria-label="Сила сезонности">
+<button data-s="0.5" aria-pressed="false">Слабая</button><button data-s="1" aria-pressed="true">Обычная</button><button data-s="1.5" aria-pressed="false">Сильная</button>
+</div>
+<label class="tog" for="ram"><span>Учитывать Рамадан<br><span class="small mute">в среднем около −8% процедур</span></span><input type="checkbox" id="ram" checked></label>
+<details><summary>Ещё параметры</summary><div class="flds" id="extra"></div></details>
+</section>
+
+<section id="v-res" hidden>
+<style>
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:150px;margin-top:8px}
+.bars div{border-radius:5px 5px 0 0;background:var(--bl);position:relative}
+.bars div.lo{background:var(--or)}
+.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:11px;color:var(--mute);text-align:center;margin-top:4px}
+#cum{width:100%;height:220px;display:block;margin-top:6px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-inline-end:6px}
+.wi{display:grid;gap:8px}
+.wi div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 14px;border-radius:12px;background:var(--soft)}
+.wi b{font-size:17px;white-space:nowrap}.wi span{font-size:13px;color:var(--mute);grid-column:1}
+.wi .up{color:var(--or)}
+.cta{display:grid;gap:10px;margin-top:26px}
+.toast{position:sticky;bottom:12px;background:var(--navy);color:#fff;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px}
+</style>
+<h2>Процедуры по месяцам, первый год</h2>
+<p class="note">Оранжевые — месяцы ниже среднего. Сезонный профиль — по истории условной клиники за 3 года.</p>
+<div class="bars" id="bars"></div><div class="mlab" id="mlab"></div>
+
+<h2>Когда вернутся вложения</h2>
+<div class="leg"><span><i style="background:var(--mute)"></i>Осторожный</span><span><i style="background:var(--or)"></i>Базовый</span><span><i style="background:var(--bl)"></i>Оптимистичный</span></div>
+<svg id="cum" role="img" aria-label="Накопленный итог по месяцам в трёх сценариях"></svg>
+
+<h2>Что если…</h2>
+<div class="wi" id="wi"></div>
+
+<div class="cta">
+<button class="btn alt" data-go="report">Посмотреть пример полного отчёта</button>
+<a class="btn" id="order" href="https://t.me/+998977317179">Заказать точный расчёт у Азизы</a>
+<p class="note" style="text-align:center">Telegram / телефон: +998 97 731 71 79. Ваш расчёт скопируется — просто вставьте его в чат.</p>
+</div>
+<div class="toast" id="toast" hidden></div>
+</section>
+
+<section id="v-report" hidden>
+<style>.rep img{width:100%;display:block;border:1px solid var(--line);border-radius:8px;margin-top:12px;background:#fff}</style>
+<button class="back" data-go="calc">← К расчёту</button>
+<h1>Пример полного отчёта</h1>
+<p class="note">4 страницы: прогноз, сезонность, сравнение моделей, сценарии, риски. Данные условные.</p>
+<div class="rep"><img src="r-1.jpg" alt="Страница 1 отчёта" loading="lazy"><img src="r-2.jpg" alt="Страница 2 отчёта" loading="lazy"><img src="r-3.jpg" alt="Страница 3 отчёта" loading="lazy"><img src="r-4.jpg" alt="Страница 4 отчёта" loading="lazy"></div>
+<div class="cta"><a class="btn" href="https://t.me/+998977317179">Хочу такой отчёт для своей клиники</a></div>
+</section>
+</main>
+
+<script>
+{
+const SVC=[
+ {t:'Окупаемость аппарата',d:'Эндоскопия · считается сразу',live:1},
+ {t:'Анализатор и реагенты',d:'Окупаемость лаборатории с учётом реагентов и списаний',tag:'скоро'},
+ {t:'Сравнение аппаратов',d:'Какой из 2–3 вариантов выгоднее за срок службы'},
+ {t:'Кабинет или направление',d:'Экономическая эффективность целого отделения'},
+ {t:'Закупки реагентов',d:'Прогноз спроса для поставщиков и складов'}];
+const $=id=>document.getElementById(id);
+$('svc').innerHTML=SVC.map((s,i)=>{const inn=`<b>${s.t}</b><span class="mute small">${s.d}</span><span class="tag">${s.live?'Открыть':s.tag||'Заказать'}</span>`;return s.live?`<button class="card live" data-i="${i}">${inn}</button>`:`<a class="card" data-i="${i}" href="https://t.me/+998977317179">${inn}</a>`}).join('')+'<p class="note">Расчёты по услугам со 2-й по 5-ю — по заявке: нажмите, и текст заявки скопируется для чата с Азизой. Телефон: +998 97 731 71 79.</p>';
+
+const MAIN=[['price','Цена системы','гастроскоп + колоноскоп, $',35000],['pp','Цена процедуры','ФГДС или колоноскопия, сум',450000],['pd','Процедур в день','в среднем за год',8],['doc','Доля врача','процент от выручки',30],['fix','Персонал и аренда','медсестра, кабинет, накладные; сум в месяц',17000000],['rep','Ремонт и сервис','$ в год',3500]];
+const EXTRA=[['fx','Курс','сум за $',12084],['days','Рабочих дней','в месяц',24],['cons','Расходники','на процедуру, сум',40000],['gr','Рост спроса','% в год',10],['life','Срок службы','лет',7]];
+const fld=([k,l,h,v])=>`<div class="f"><label for="${k}">${l}<i>${h}</i></label><input id="${k}" inputmode="numeric" value="${v.toLocaleString('ru-RU')}"></div>`;
+$('main').innerHTML=MAIN.map(fld).join('');$('extra').innerHTML=EXTRA.map(fld).join('');
+
+const EFF=[-.11,-.03,-.01,.07,.04,0,-.13,-.11,.06,.11,.10,.02];
+const RAM={'2027-1':21/28,'2027-2':9/31,'2028-0':4/31,'2028-1':26/29,'2029-0':16/31,'2029-1':14/28};
+const MN=['Я','Ф','М','А','М','И','И','А','С','О','Н','Д'];
+let S=1;
+const num=id=>{const v=parseFloat(($(id).value||'').replace(/[^\d.,]/g,'').replace(',','.'));return isFinite(v)?v:0};
+const get=()=>{const o={};[...MAIN,...EXTRA].forEach(([k])=>o[k]=num(k));o.s=S;o.ram=$('ram').checked;return o};
+const fmt=x=>Math.round(x).toLocaleString('ru-RU');
+const mln=x=>(Math.abs(x)>=1e9?(x/1e9).toFixed(1).replace('.',',')+' млрд':Math.round(x/1e6).toLocaleString('ru-RU')+' млн');
+
+function run(p,k=1,N=36){
+ const cost=p.price*p.fx,fixed=p.fix+p.rep*p.fx/12;let cum=-cost,pb=null;const n=[],c=[];
+ for(let t=0;t<N;t++){const y=2027+Math.floor(t/12),m=t%12,r=p.ram?(RAM[y+'-'+m]||0):0;
+  const v=p.pd*p.days*(1+p.s*EFF[m])*(1-.08*r)*Math.pow(1+p.gr/100,t/12)*k;
+  cum+=v*p.pp*(1-p.doc/100)-v*p.cons-fixed;n.push(v);c.push(cum);if(pb===null&&cum>=0)pb=t+1}
+ return{n,c,pb,cost,fixed}}
+const pbt=r=>r.pb?r.pb+' мес.':'более 36 мес.';
+
+function draw(){
+ const p=get(),b=run(p),lo=run(p,.9),hi=run(p,1.1);
+ $('pb').innerHTML=b.pb?`${b.pb} <small>${b.pb%10==1&&b.pb!=11?'месяц':(b.pb%10>=2&&b.pb%10<=4&&(b.pb<10||b.pb>20)?'месяца':'месяцев')}</small>`:'> 36 <small>месяцев</small>';
+ $('pbr').textContent=`от ${pbt(hi)} до ${pbt(lo)} при загрузке ±10%`;
+ const y1=b.n.slice(0,12),N1=y1.reduce((a,x)=>a+x,0),prof=b.c[11]+b.cost;
+ $('k1').textContent=mln(prof);
+ const unit=p.pp*(1-p.doc/100)-p.cons,be=(b.fixed+b.cost/(p.life*12))/(p.days*unit);
+ $('k2').textContent=unit>0?be.toFixed(1).replace('.',','):'—';
+ $('k3').textContent=N1>0?fmt((N1*p.pp*p.doc/100+N1*p.cons+b.fixed*12+b.cost/p.life)/N1/1000)+' тыс.':'—';
+ const mx=Math.max(...y1),mn0=Math.min(...y1)*.85,av=N1/12;
+ $('bars').innerHTML=y1.map((v,i)=>`<div class="${v<av*.97?'lo':''}" style="height:${(15+85*(v-mn0)/(mx-mn0||1)).toFixed(1)}%" title="${MN[i]}: ${Math.round(v)}"></div>`).join('');
+ $('mlab').innerHTML=MN.map(m=>`<span>${m}</span>`).join('');
+ chart([lo,b,hi]);
+ const w=(lab,src,q)=>{const r=run(q);const d=(r.pb||37)-(b.pb||37);return`<div><b class="${d>0?'up':''}">${pbt(r)}</b><span>${lab}${d>0?` · +${d} мес.`:''}</span><span>${src}</span></div>`};
+ $('wi').innerHTML=[
+  w('Ремонт эндоскопов как в крупном центре США','$8 600 в год на колоноскоп (Gut, 2020)',{...p,rep:Math.max(p.rep,10100)}),
+  w('Курс доллара вырастет на 10%','аппарат и ремонт дорожают в сумах',{...p,fx:p.fx*1.1}),
+  w('Цена процедуры на 10% ниже','давление конкурентов',{...p,pp:p.pp*.9}),
+  w('Загрузка на 20% ниже','медленный старт, отпуск врача',{...p,pd:p.pd*.8})].join('');
+ const st=[['s1',pbt(b)],['s2',mln(prof)],['pb',null]];
+ [['s1',pbt(b)],['s2',mln(prof)]].forEach(([id,v])=>{const el=$(id);if(el.textContent!==v){el.textContent=v;if(window._last){el.classList.remove('fl');void el.offsetWidth;el.classList.add('fl')}}});
+ window._last={p,b,prof,N1};
+}
+function chart(rs){
+ const s=$('cum'),W=s.clientWidth||340,H=220,L=44,R=8,T=10,B=24;
+ const all=rs.flatMap(r=>r.c).concat([0]),mn=Math.min(...all,-rs[1].cost),mx=Math.max(...all);
+ const X=i=>L+(W-L-R)*i/35,Y=v=>T+(H-T-B)*(mx-v)/(mx-mn||1);
+ const col=['var(--mute)','var(--or)','var(--bl)'];
+ let g='';const raw=(mx-mn)/4/1e6,mag=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw)*1e6;
+ for(let v=Math.ceil(mn/step)*step;v<=mx;v+=step){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="var(--mute)">${Math.round(v/1e6)}</text>`}
+ g+=`<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1"/>`;
+ [0,12,24,35].forEach(i=>g+=`<text x="${X(i)}" y="${H-6}" font-size="11" text-anchor="${i?i==35?'end':'middle':'start'}" fill="var(--mute)">${i==35?'36 мес.':i?i+' мес.':'покупка'}</text>`);
+ rs.forEach((r,j)=>g+=`<polyline fill="none" stroke="${col[j]}" stroke-width="${j==1?2.5:1.8}" ${j==0?'stroke-dasharray="5 4"':''} points="${r.c.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`);
+ g+=`<text x="${L+4}" y="${T+10}" font-size="11" fill="var(--mute)">млн сум</text>`;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g}
+
+function show(v){['menu','calc','report'].forEach(x=>$('v-'+x).hidden=x!==v);$('v-res').hidden=v!=='calc';if(v==='calc')draw();scrollTo(0,0)}
+const route=()=>{const h=location.hash.slice(1);show(['calc','report'].includes(h)?h:'menu')};
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
+ const c=e.target.closest('.card');if(c){const s=SVC[c.dataset.i];if(s.live)location.hash='calc';else{copy('Здравствуйте, Азиза! Хочу заказать расчёт: '+s.t+'.');const tg=window.Telegram?.WebApp;if(tg){e.preventDefault();tg.openTelegramLink(c.href)}}}});
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,4000)}
+function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast('Текст скопирован — вставьте его в чат с Азизой.'),()=>{})}catch(e){}}
+$('order').addEventListener('click',e=>{const l=window._last;if(!l)return;const p=l.p;const tg=window.Telegram?.WebApp;if(tg){e.preventDefault();tg.openTelegramLink(e.currentTarget.href)}
+ copy(`Здравствуйте, Азиза! Хочу точный расчёт окупаемости.\nСистема: $${fmt(p.price)}, процедура: ${fmt(p.pp)} сум, ${p.pd} процедур в день.\nДемо-расчёт: окупаемость ${pbt(l.b)}, прибыль за 1-й год ${mln(l.prof)} сум.`)});
+document.addEventListener('input',e=>{if(e.target.matches('.f input'))draw()});
+$('ram').addEventListener('change',draw);
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S=+b.dataset.s;[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+const ro=new ResizeObserver(()=>{if(!$('v-res').hidden)draw()});ro.observe($('cum'));
+try{const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}}catch(e){}
+route();
+}
+</script>
+</body>
+</html>
