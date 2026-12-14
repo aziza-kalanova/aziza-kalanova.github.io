@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Окупаемость медоборудования</title>
+<meta name="claude:search" content="Мобильный калькулятор окупаемости медицинского оборудования для клиник, в стиле Telegram Mini App. Пользователь выбирает услугу, вводит цену эндоскопической системы, цену процедуры и расходы и сразу видит срок окупаемости с учётом сезонности, Рамадана, сценариев и рисков. Тёмно-синий и оранжевый интерфейс с графиками и примером отчёта.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1520);--ink:light-dark(#10192a,#e9eef5);--mute:light-dark(#5d6878,#9aa6b6);--line:light-dark(#e3e8ef,#223044);--soft:light-dark(#f2f5f9,#162132);--navy:#16263D;--or:#E8742F;--bl:light-dark(#2f63a0,#79a7de);--ok:light-dark(#1f7a4d,#5cc690)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:0 16px 40px}
+h1{font-size:30px;line-height:1.08;margin:18px 0 8px;font-weight:700}
+h2{font-size:19px;margin:28px 0 10px;font-weight:600}
+.mute{color:var(--mute)}.small{font-size:13px}
+button,input,select{font:inherit}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--or);color:#fff;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.alt{background:var(--soft);color:var(--ink)}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+[hidden]{display:none!important}
+.card.live.lab{background:#6E1A2B;border-color:#6E1A2B}.card.live.lab .tag{background:#F7C1C9;color:#5a1322}
+.hero.l,.stk.l{background:#6E1A2B}.hero.l .big,.stk.l b{color:#F7C1C9}.btn.l{background:#8E1F33}
+.labv .bars div{background:#8E1F33}.labv .bars div.lo{background:#E3A0AB}.labv input[type=checkbox]{accent-color:#9B1C31}
+.split{display:grid;gap:8px}.split div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}
+.split i{grid-column:1/3;height:10px;border-radius:6px;background:#8E1F33;display:block}.split i.g{background:#E3A0AB}
+.fin .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}.fin .row b{font-size:17px;white-space:nowrap}
+.ver{background:var(--soft);border-radius:14px;padding:14px 16px;margin-top:10px}.ver b{color:light-dark(#9B1C31,#F7C1C9)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff;padding:12px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.top span:last-child{font-weight:400;opacity:.8}
+</style>
+<div class="top"><span>Азиза · бизнес-аналитика в медицине</span><span>демо</span></div>
+
+<main>
+<section id="v-menu">
+<style>
+.svc{display:grid;gap:10px;margin-top:18px}
+.card{text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--bg);text-align:start;color:var(--ink);width:100%;cursor:pointer}
+.card b{font-size:17px;font-weight:600}
+.card .tag{grid-row:1/3;grid-column:2;font-size:13px;font-weight:600;padding:6px 10px;border-radius:99px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.card.live{background:var(--navy);color:#fff;border-color:var(--navy)}
+.card.live .mute{color:#c4cfdd}.card.live .tag{background:var(--or);color:#fff}
+</style>
+<h1>Окупится ли ваше медицинское оборудование?</h1>
+<p class="mute">Расчёт с учётом сезонности, Рамадана, ремонта и курса доллара. Пять минут — и вы видите срок окупаемости своей клиники.</p>
+<div class="svc" id="svc"></div>
+</section>
+
+<section id="v-calc" hidden>
+<style>
+.back{background:none;border:0;color:var(--bl);padding:12px 0 0;cursor:pointer;font-weight:500}
+.hero{background:var(--navy);color:#fff;border-radius:18px;padding:18px;margin-top:12px}
+.hero .big{font-size:52px;line-height:1;font-weight:700;color:var(--or)}
+.hero .big small{font-size:20px;color:#fff;font-weight:500}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.kp div{background:#ffffff14;border-radius:10px;padding:8px}
+.kp b{display:block;font-size:17px}.kp span{font-size:13px;color:#c4cfdd;line-height:1.25;display:block}
+.flds{display:grid;gap:10px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.f label{font-size:15px;line-height:1.25}.f label i{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.f input{width:100%;height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 10px;text-align:end;background:var(--soft);color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:42px;border:0;border-radius:9px;background:none;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--bg);font-weight:600;box-shadow:0 1px 3px #0002}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;min-height:44px}
+.tog input{width:22px;height:22px;accent-color:var(--or)}
+details{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.stk{position:sticky;top:0;z-index:5;margin:14px -16px 0;padding:10px 16px;background:var(--navy);color:#fff;display:flex;justify-content:space-between;gap:10px;font-size:14px;box-shadow:0 4px 10px #0003}
+.stk span{display:grid;line-height:1.25;color:#c4cfdd;font-size:13px}.stk b{color:var(--or);font-size:20px;white-space:nowrap}
+.fl{animation:fl .8s}@keyframes fl{0%{background:var(--or);color:#fff}100%{}}
+
+</style>
+<button class="back" data-go="menu">← Все услуги</button>
+<h1>Окупаемость эндоскопической системы</h1>
+<p class="note">Заполнено цифрами условной ташкентской клиники. Замените на свои — результат пересчитается сразу.</p>
+<div class="hero" aria-live="polite">
+<div class="small" style="color:#c4cfdd">Срок окупаемости</div>
+<div class="big" id="pb">—</div>
+<div class="small" id="pbr" style="color:#c4cfdd"></div>
+<div class="kp">
+<div><b id="k1">—</b><span>прибыль за первый год</span></div>
+<div><b id="k2">—</b><span>процедур в день — точка безубыточности</span></div>
+<div><b id="k3">—</b><span>себестоимость одной процедуры</span></div>
+</div>
+</div>
+
+<div class="stk" aria-live="polite"><span>Окупаемость<b id="s1">—</b></span><span>Прибыль за 1-й год, сум<b id="s2">—</b></span></div>
+<h2>Ваши цифры</h2>
+<p class="note">Меняйте любую цифру — строка сверху и графики ниже пересчитываются сразу.</p>
+<div class="flds" id="main"></div>
+
+<h2>Сезонность</h2>
+<div class="seg" id="seg" role="group" aria-label="Сила сезонности">
+<button data-s="0.5" aria-pressed="false">Слабая</button><button data-s="1" aria-pressed="true">Обычная</button><button data-s="1.5" aria-pressed="false">Сильная</button>
+</div>
+<label class="tog" for="ram"><span>Учитывать Рамадан<br><span class="small mute">в среднем около −8% процедур</span></span><input type="checkbox" id="ram" checked></label>
+<details><summary>Ещё параметры</summary><div class="flds" id="extra"></div><p class="note" style="margin-top:12px">Налоги. Режим зависит от выручки всей клиники — уточните у бухгалтера.</p>
+<div class="seg" id="tax" role="group" aria-label="Налоговый режим" style="margin-bottom:10px"><button data-t="o" aria-pressed="true">Оборот 4%</button><button data-t="p" aria-pressed="false">Прибыль 15%</button><button data-t="n" aria-pressed="false">Без налогов</button></div></details>
+</section>
+
+<section id="v-res" hidden>
+<style>
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:150px;margin-top:8px}
+.bars div{border-radius:5px 5px 0 0;background:var(--bl);position:relative}
+.bars div.lo{background:var(--or)}
+.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:11px;color:var(--mute);text-align:center;margin-top:4px}
+#cum{width:100%;height:220px;display:block;margin-top:6px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-inline-end:6px}
+.wi{display:grid;gap:8px}
+.wi div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 14px;border-radius:12px;background:var(--soft)}
+.wi b{font-size:17px;white-space:nowrap}.wi span{font-size:13px;color:var(--mute);grid-column:1}
+.wi .up{color:var(--or)}
+.cta{display:grid;gap:10px;margin-top:26px}
+.toast{position:sticky;bottom:12px;background:var(--navy);color:#fff;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px}
+</style>
+<h2>Процедуры по месяцам, первый год</h2>
+<p class="note">Оранжевые — месяцы ниже среднего. Сезонный профиль — по истории условной клиники за 3 года.</p>
+<div class="bars" id="bars"></div><div class="mlab" id="mlab"></div>
+
+<h2>Когда вернутся вложения</h2>
+<div class="leg"><span><i style="background:var(--mute)"></i>Осторожный</span><span><i style="background:var(--or)"></i>Базовый</span><span><i style="background:var(--bl)"></i>Оптимистичный</span></div>
+<svg id="cum" role="img" aria-label="Накопленный итог по месяцам в трёх сценариях"></svg>
+
+<h2>Что если…</h2>
+<div class="wi" id="wi"></div>
+<details class="fin"><summary>Для финансового директора</summary>
+<div class="flds"><div class="f"><label for="dr">Ставка дисконтирования<i>% годовых: стоимость денег в сумах</i></label><input id="dr" inputmode="numeric" value="20"></div></div>
+<div id="fin"></div>
+<p class="note">Расчёт на срок службы аппарата. Рост спроса учитывается только первые 3 года, остаточная стоимость не учитывается.</p>
+</details>
+
+<div class="cta">
+<button class="btn alt" data-go="report">Посмотреть пример полного отчёта</button>
+<a class="btn" id="order" href="https://t.me/+998977317179">Заказать точный расчёт у Азизы</a>
+<p class="note" style="text-align:center">Telegram / телефон: +998 97 731 71 79. Ваш расчёт скопируется — просто вставьте его в чат.</p>
+</div>
+</section>
+
+<section id="v-lab" class="labv" hidden>
+<button class="back" data-go="menu">← Все услуги</button>
+<h1>Окупаемость анализатора и реагентов</h1>
+<p class="note">Пример: биохимический анализатор класса Mindray BS-240 в частной клинике. Цифры условные — замените на свои.</p>
+<div class="hero l" aria-live="polite">
+<div class="small" style="color:#ecc9cf">Срок окупаемости при покупке</div>
+<div class="big" id="lpb">—</div>
+<div class="small" id="lpbr" style="color:#ecc9cf"></div>
+<div class="kp">
+<div><b id="lk1">—</b><span>прибыль за первый год</span></div>
+<div><b id="lk2">—</b><span>анализов в день — точка безубыточности</span></div>
+<div><b id="lk3">—</b><span id="lk3s">реальная цена реагента на анализ</span></div>
+</div>
+</div>
+<div class="stk l" aria-live="polite"><span>Окупаемость<b id="s3">—</b></span><span>Реагент: прайс → реально, сум<b id="s4">—</b></span></div>
+<h2>Ваши цифры</h2>
+<p class="note">Меняйте любую цифру — строка сверху и графики ниже пересчитываются сразу.</p>
+<div class="flds" id="lmain"></div>
+<h2>Сезонность</h2>
+<p class="note">Пик — сезон гриппа и ОРВИ, спад — лето. Профиль условный, по вашей истории он будет точнее.</p>
+<div class="seg" id="lseg" role="group" aria-label="Сила сезонности">
+<button data-s="0.5" aria-pressed="false">Слабая</button><button data-s="1" aria-pressed="true">Обычная</button><button data-s="1.5" aria-pressed="false">Сильная</button>
+</div>
+<label class="tog" for="lram"><span>Учитывать Рамадан<br><span class="small mute">около −5% анализов</span></span><input type="checkbox" id="lram" checked></label>
+<details><summary>Ещё параметры</summary><div class="flds" id="lextra"></div><p class="note" style="margin-top:12px">Налоги. Режим зависит от выручки всей клиники — уточните у бухгалтера.</p>
+<div class="seg" id="ltax" role="group" aria-label="Налоговый режим" style="margin-bottom:10px"><button data-t="o" aria-pressed="true">Оборот 4%</button><button data-t="p" aria-pressed="false">Прибыль 15%</button><button data-t="n" aria-pressed="false">Без налогов</button></div></details>
+</section>
+
+<section id="v-labres" class="labv" hidden>
+<h2>Куда уходит купленный реагент</h2>
+<p class="note">Пациент платит только за первую строку. Остальное — скрытые расходы.</p>
+<div class="split" id="lsplit"></div>
+<h2>Анализы по месяцам, первый год</h2>
+<p class="note">Светлые — месяцы ниже среднего.</p>
+<div class="bars" id="lbars"></div><div class="mlab" id="lmlab"></div>
+<h2>Купить или «аппарат за реагенты»</h2>
+<div class="leg"><span><i style="background:#9B1C31"></i>Покупка</span><span><i style="background:var(--mute)"></i>Аппарат за реагенты</span></div>
+<svg id="lcum" role="img" aria-label="Накопленный итог: покупка и аппарат за реагенты" style="width:100%;height:220px;display:block;margin-top:6px"></svg>
+<div class="ver" id="lver"></div>
+<h2>Вывод простым языком</h2>
+<p id="lsum"></p>
+<h2>Что если…</h2>
+<div class="wi" id="lwi"></div>
+<details class="fin"><summary>Для финансового директора</summary>
+<div class="flds"><div class="f"><label for="ldr">Ставка дисконтирования<i>% годовых: стоимость денег в сумах</i></label><input id="ldr" inputmode="numeric" value="20"></div></div>
+<div id="lfin"></div>
+<p class="note">Расчёт на срок службы аппарата. Рост спроса учитывается только первые 3 года, остаточная стоимость не учитывается.</p>
+</details>
+<div class="cta">
+<a class="btn l" id="lorder" href="https://t.me/+998977317179">Заказать точный расчёт у Азизы</a>
+<p class="note" style="text-align:center">Telegram / телефон: +998 97 731 71 79. Ваш расчёт скопируется — просто вставьте его в чат.</p>
+</div>
+</section>
+
+<section id="v-report" hidden>
+<style>.rep img{width:100%;display:block;border:1px solid var(--line);border-radius:8px;margin-top:12px;background:#fff}</style>
+<button class="back" data-go="calc">← К расчёту</button>
+<h1>Пример полного отчёта</h1>
+<p class="note">4 страницы: прогноз, сезонность, сравнение моделей, сценарии, риски. Данные условные.</p>
+<div class="rep"><img src="r-1.jpg" alt="Страница 1 отчёта" loading="lazy"><img src="r-2.jpg" alt="Страница 2 отчёта" loading="lazy"><img src="r-3.jpg" alt="Страница 3 отчёта" loading="lazy"><img src="r-4.jpg" alt="Страница 4 отчёта" loading="lazy"></div>
+<div class="cta"><a class="btn" href="https://t.me/+998977317179">Хочу такой отчёт для своей клиники</a></div>
+</section>
+<div class="toast" id="toast" hidden></div>
+</main>
+
+<script>
+{
+const SVC=[
+ {t:'Окупаемость аппарата',d:'Эндоскопия · считается сразу',live:1,go:'calc'},
+ {t:'Анализатор и реагенты',d:'Лаборатория · реальная цена анализа',live:1,lab:1,go:'lab'},
+ {t:'Сравнение аппаратов',d:'Какой из 2–3 вариантов выгоднее за срок службы'},
+ {t:'Кабинет или направление',d:'Экономическая эффективность целого отделения'},
+ {t:'Закупки реагентов',d:'Прогноз спроса для поставщиков и складов'}];
+const $=id=>document.getElementById(id);
+$('svc').innerHTML=SVC.map((s,i)=>{const inn=`<b>${s.t}</b><span class="mute small">${s.d}</span><span class="tag">${s.live?'Открыть':s.tag||'Заказать'}</span>`;return s.live?`<button class="card live${s.lab?' lab':''}" data-i="${i}">${inn}</button>`:`<a class="card" data-i="${i}" href="https://t.me/+998977317179">${inn}</a>`}).join('')+'<p class="note">Расчёты по услугам с 3-й по 5-ю — по заявке: нажмите, и текст заявки скопируется для чата с Азизой. Телефон: +998 97 731 71 79.</p>';
+
+const MAIN=[['price','Цена системы','гастроскоп + колоноскоп, $',35000],['pp','Цена процедуры','ФГДС или колоноскопия, сум',450000],['pd','Процедур в день','в среднем за год',8],['doc','Доля врача','процент от выручки',30],['fix','Персонал и аренда','медсестра, кабинет, накладные; сум в месяц',17000000],['rep','Ремонт и сервис','$ в год',3500]];
+const EXTRA=[['fx','Курс','сум за $',12084],['days','Рабочих дней','в месяц',24],['cons','Расходники','на процедуру, сум',40000],['gr','Рост спроса','% в год',10],['life','Срок службы','лет',7]];
+const fld=([k,l,h,v])=>`<div class="f"><label for="${k}">${l}<i>${h}</i></label><input id="${k}" inputmode="numeric" value="${v.toLocaleString('ru-RU')}"></div>`;
+$('main').innerHTML=MAIN.map(fld).join('');$('extra').innerHTML=EXTRA.map(fld).join('');
+
+const EFF=[-.11,-.03,-.01,.07,.04,0,-.13,-.11,.06,.11,.10,.02];
+const RAM={'2027-1':21/28,'2027-2':9/31,'2028-0':4/31,'2028-1':26/29,'2029-0':16/31,'2029-1':14/28};
+const MN=['Я','Ф','М','А','М','И','И','А','С','О','Н','Д'];
+let S=1,TX='o',LTX='o';const TXN={o:'налог с оборота 4%',p:'налог на прибыль 15%',n:'без налогов'};
+const taxf=(t,rev,pre,dep)=>t==='o'?rev*.04:t==='p'?Math.max(0,pre-dep)*.15:0;
+const num=id=>{const v=parseFloat(($(id).value||'').replace(/[^\d.,]/g,'').replace(',','.'));return isFinite(v)?v:0};
+const get=()=>{const o={};[...MAIN,...EXTRA].forEach(([k])=>o[k]=num(k));o.s=S;o.tax=TX;o.ram=$('ram').checked;return o};
+const fmt=x=>Math.round(x).toLocaleString('ru-RU');
+const mln=x=>(Math.abs(x)>=1e9?(x/1e9).toFixed(1).replace('.',',')+' млрд':Math.round(x/1e6).toLocaleString('ru-RU')+' млн');
+
+function run(p,k=1,N=36){
+ const cost=p.price*p.fx,fixed=p.fix+p.rep*p.fx/12;let cum=-cost,pb=null;const n=[],c=[];
+ for(let t=0;t<N;t++){const y=2027+Math.floor(t/12),m=t%12,r=p.ram?(RAM[y+'-'+m]||0):0;
+  const v=p.pd*p.days*(1+p.s*EFF[m])*(1-.08*r)*Math.pow(1+p.gr/100,Math.min(t,36)/12)*k;
+  {const pre=v*p.pp*(1-p.doc/100)-v*p.cons-fixed;cum+=pre-taxf(p.tax,v*p.pp,pre,cost/(p.life*12))}n.push(v);c.push(cum);if(pb===null&&cum>=0)pb=t+1}
+ return{n,c,pb,cost,fixed}}
+const pbt=r=>r.pb?r.pb+' мес.':'более 36 мес.';
+
+
+function finm(rf,p,id,rate){
+ const r=rf(p,p.life*12),cf=r.c.map((v,i)=>v-(i?r.c[i-1]:-r.cost)),I=r.cost,R=rate/100,rm=Math.pow(1+R,1/12)-1;
+ const npv=m=>-I+cf.reduce((a,x,t)=>a+x/Math.pow(1+m,t+1),0);
+ let dp=null,acc=-I;cf.forEach((x,t)=>{acc+=x/Math.pow(1+rm,t+1);if(dp===null&&acc>=0)dp=t+1});
+ let irr=null;if(npv(0)>0&&npv(1)<0){let a=0,b=1;for(let k=0;k<80;k++){const m=(a+b)/2;npv(m)>0?a=m:b=m}irr=Math.pow(1+a,12)-1}
+ const roi=I?(cf.reduce((a,x)=>a+x,0)-I)/I:0,pc=x=>Math.round(x*100).toLocaleString('ru-RU')+'%';
+ const rows=[['NPV — чистая приведённая стоимость',`${npv(rm)<0?'−':''}${mln(Math.abs(npv(rm)))} сум`,npv(rm)>=0?'проект выгоден при этой ставке':'при этой ставке вложения не окупаются'],
+  ['IRR — внутренняя доходность',irr===null?'—':pc(irr)+' годовых',irr===null?'':irr>R?'выше ставки — вложение оправдано':'ниже ставки — деньги выгоднее держать иначе'],
+  ['ROI за срок службы',pc(roi),`за ${p.life} лет на каждый вложенный сум`],
+  ['Дисконтированная окупаемость',dp?dp+' мес.':'за срок службы не окупается',`простая — ${pbt(rf(p))}`]];
+ $(id).innerHTML=rows.map(([a,b,c])=>`<div class="row"><span>${a}<br><span class="small mute">${c}</span></span><b>${b}</b></div>`).join('')}
+function draw(){
+ const p=get(),b=run(p),lo=run(p,.9),hi=run(p,1.1);
+ $('pb').innerHTML=b.pb?`${b.pb} <small>${b.pb%10==1&&b.pb!=11?'месяц':(b.pb%10>=2&&b.pb%10<=4&&(b.pb<10||b.pb>20)?'месяца':'месяцев')}</small>`:'> 36 <small>месяцев</small>';
+ $('pbr').textContent=`от ${pbt(hi)} до ${pbt(lo)} при загрузке ±10% · ${TXN[p.tax]}`;
+ const y1=b.n.slice(0,12),N1=y1.reduce((a,x)=>a+x,0),prof=b.c[11]+b.cost;
+ $('k1').textContent=mln(prof);
+ const unit=p.pp*(p.tax==='o'?.96:1)-p.pp*p.doc/100-p.cons,be=(b.fixed+b.cost/(p.life*12))/(p.days*unit);
+ $('k2').textContent=unit>0?be.toFixed(1).replace('.',','):'—';
+ $('k3').textContent=N1>0?fmt((N1*p.pp*p.doc/100+N1*p.cons+b.fixed*12+b.cost/p.life)/N1/1000)+' тыс.':'—';
+ const mx=Math.max(...y1),mn0=Math.min(...y1)*.85,av=N1/12;
+ $('bars').innerHTML=y1.map((v,i)=>`<div class="${v<av*.97?'lo':''}" style="height:${(15+85*(v-mn0)/(mx-mn0||1)).toFixed(1)}%" title="${MN[i]}: ${Math.round(v)}"></div>`).join('');
+ $('mlab').innerHTML=MN.map(m=>`<span>${m}</span>`).join('');
+ chart([lo,b,hi]);
+ const w=(lab,src,q)=>{const r=run(q);const d=(r.pb||37)-(b.pb||37);return`<div><b class="${d>0?'up':''}">${pbt(r)}</b><span>${lab}${d>0?` · +${d} мес.`:''}</span><span>${src}</span></div>`};
+ $('wi').innerHTML=[
+  w('Ремонт эндоскопов как в крупном центре США','$8 600 в год на колоноскоп (Gut, 2020)',{...p,rep:Math.max(p.rep,10100)}),
+  w('Курс доллара вырастет на 10%','аппарат и ремонт дорожают в сумах',{...p,fx:p.fx*1.1}),
+  w('Цена процедуры на 10% ниже','давление конкурентов',{...p,pp:p.pp*.9}),
+  w('Загрузка на 20% ниже','медленный старт, отпуск врача',{...p,pd:p.pd*.8})].join('');
+ const st=[['s1',pbt(b)],['s2',mln(prof)],['pb',null]];
+ [['s1',pbt(b)],['s2',mln(prof)]].forEach(([id,v])=>{const el=$(id);if(el.textContent!==v){el.textContent=v;if(window._last){el.classList.remove('fl');void el.offsetWidth;el.classList.add('fl')}}});
+ finm((q,N)=>run(q,1,N),p,'fin',num('dr'));
+ window._last={p,b,prof,N1};
+}
+function chart(rs,id='cum',col=['var(--mute)','var(--or)','var(--bl)'],dash=[1,0,0]){
+ const s=$(id),W=s.clientWidth||340,H=220,L=44,R=8,T=10,B=24;
+ const all=rs.flatMap(r=>r.c).concat([0]),mn=Math.min(...all,-Math.max(...rs.map(r=>r.cost))),mx=Math.max(...all);
+ const X=i=>L+(W-L-R)*i/35,Y=v=>T+(H-T-B)*(mx-v)/(mx-mn||1);
+ let g='';const raw=(mx-mn)/4/1e6,mag=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw)*1e6;
+ for(let v=Math.ceil(mn/step)*step;v<=mx;v+=step){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="var(--mute)">${Math.round(v/1e6)}</text>`}
+ g+=`<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1"/>`;
+ [0,12,24,35].forEach(i=>g+=`<text x="${X(i)}" y="${H-6}" font-size="11" text-anchor="${i?i==35?'end':'middle':'start'}" fill="var(--mute)">${i==35?'36 мес.':i?i+' мес.':'покупка'}</text>`);
+ rs.forEach((r,j)=>g+=`<polyline fill="none" stroke="${col[j]}" stroke-width="${dash[j]?1.8:2.5}" ${dash[j]?'stroke-dasharray="5 4"':''} points="${r.c.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`);
+ g+=`<text x="${L+4}" y="${T+10}" font-size="11" fill="var(--mute)">млн сум</text>`;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g}
+
+function show(v){['menu','calc','report','lab'].forEach(x=>$('v-'+x).hidden=x!==v);$('v-res').hidden=v!=='calc';$('v-labres').hidden=v!=='lab';if(v==='calc')draw();if(v==='lab')ldraw();scrollTo(0,0)}
+const route=()=>{const h=location.hash.slice(1);show(['calc','report','lab'].includes(h)?h:'menu')};
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
+ const c=e.target.closest('.card');if(c){const s=SVC[c.dataset.i];if(s.live)location.hash=s.go;else{copy('Здравствуйте, Азиза! Хочу заказать расчёт: '+s.t+'.');const tg=window.Telegram?.WebApp;if(tg){e.preventDefault();tg.openTelegramLink(c.href)}}}});
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,4000)}
+function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast('Текст скопирован — вставьте его в чат с Азизой.'),()=>{})}catch(e){}}
+$('order').addEventListener('click',e=>{const l=window._last;if(!l)return;const p=l.p;const tg=window.Telegram?.WebApp;if(tg){e.preventDefault();tg.openTelegramLink(e.currentTarget.href)}
+ copy(`Здравствуйте, Азиза! Хочу точный расчёт окупаемости.\nСистема: $${fmt(p.price)}, процедура: ${fmt(p.pp)} сум, ${p.pd} процедур в день.\nДемо-расчёт: окупаемость ${pbt(l.b)}, прибыль за 1-й год ${mln(l.prof)} сум.`)});
+document.addEventListener('input',e=>{if(e.target.closest('.labv')&&e.target.matches('.f input'))ldraw();else if(e.target.matches('.f input'))draw()});
+$('ram').addEventListener('change',draw);
+const tseg=(id,set,fn)=>$(id).addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;set(x.dataset.t);[...$(id).children].forEach(y=>y.setAttribute('aria-pressed',y===x));fn()});
+tseg('tax',v=>TX=v,()=>draw());
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S=+b.dataset.s;[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+const ro=new ResizeObserver(()=>{if(!$('v-res').hidden)draw();if(!$('v-labres').hidden)ldraw()});ro.observe($('cum'));ro.observe($('lcum'));
+
+const mw=n=>n%10==1&&n%100!=11?'месяц':(n%10>=2&&n%10<=4&&(n%100<10||n%100>20)?'месяца':'месяцев');
+const LMAIN=[['l_price','Цена анализатора','с установкой, $',15000],['l_td','Анализов в день','платных, в среднем',60],['l_pp','Средняя цена анализа','для пациента, сум',30000],['l_rg','Реагент на анализ','по прайсу, сум',6000],['l_fix','Персонал и аренда','лаборант, помещение; сум в месяц',12000000],['l_srv','Сервис и запчасти','$ в год',1500]];
+const LEXTRA=[['l_qc','Контроли и калибровки','тестов в день',8],['l_rr','Повторы','% анализов',3],['l_ws','Списание реагентов','%: истёк срок после вскрытия',8],['l_mk','«Аппарат за реагенты»','наценка к цене реагента, %',35],['l_fx','Курс','сум за $',12084],['l_days','Рабочих дней','в месяц',26],['l_gr','Рост спроса','% в год',10],['l_life','Срок службы','лет',7]];
+$('lmain').innerHTML=LMAIN.map(fld).join('');$('lextra').innerHTML=LEXTRA.map(fld).join('');
+const LEFF=[.08,.10,.05,0,-.02,-.08,-.14,-.10,.02,.05,.04,0];
+let LS=1;
+const lget=()=>{const o={};[...LMAIN,...LEXTRA].forEach(([k])=>o[k.slice(2)]=num(k));o.s=LS;o.tax=LTX;o.ram=$('lram').checked;return o};
+function lrun(p,mode='buy',k=1,N=36){
+ const buy=mode==='buy',cost=buy?p.price*p.fx:0,fixed=p.fix+(buy?p.srv*p.fx/12:0),rgp=p.rg*(buy?1:1+p.mk/100)/Math.max(.01,1-p.ws/100);
+ let cum=-cost,pb=null;const n=[],c=[],rc=[];
+ for(let t=0;t<N;t++){const y=2027+Math.floor(t/12),m=t%12,r=p.ram?(RAM[y+'-'+m]||0):0;
+  const d=p.td*(1+p.s*LEFF[m])*(1-.05*r)*Math.pow(1+p.gr/100,Math.min(t,36)/12)*k,nn=d*p.days,rcost=p.days*(d*(1+p.rr/100)+p.qc)*rgp;
+  {const pre=nn*p.pp-rcost-fixed;cum+=pre-taxf(p.tax,nn*p.pp,pre,cost/(p.life*12))}n.push(nn);c.push(cum);rc.push(rcost);if(pb===null&&cum>=0)pb=t+1}
+ return{n,c,pb,cost,fixed,rc}}
+function ldraw(){
+ const p=lget(),b=lrun(p),lo=lrun(p,'buy',.9),hi=lrun(p,'buy',1.1),rt=lrun(p,'rent');
+ $('lpb').innerHTML=b.pb?`${b.pb} <small>${mw(b.pb)}</small>`:'> 36 <small>месяцев</small>';
+ $('lpbr').textContent=`от ${pbt(hi)} до ${pbt(lo)} при загрузке ±10% · ${TXN[p.tax]}`;
+ const N1=b.n.slice(0,12).reduce((a,x)=>a+x,0),R1=b.rc.slice(0,12).reduce((a,x)=>a+x,0),real=N1?R1/N1:0,prof=b.c[11]+b.cost;
+ $('lk1').textContent=mln(prof);
+ const rgx=p.rg/Math.max(.01,1-p.ws/100),den=p.days*(p.pp*(p.tax==='o'?.96:1)-(1+p.rr/100)*rgx),be=(b.fixed+b.cost/(p.life*12)+p.days*p.qc*rgx)/den;
+ $('lk2').textContent=den>0?Math.ceil(be):'—';
+ $('lk3').textContent=fmt(real)+' сум';$('lk3s').textContent=`реальная цена реагента на анализ (по прайсу ${fmt(p.rg)})`;
+ [['s3',pbt(b)],['s4',`${fmt(p.rg)} → ${fmt(real)}`]].forEach(([id,v])=>{const el=$(id);if(el.textContent!==v){const first=el.textContent==='—';el.textContent=v;if(!first){el.classList.remove('fl');void el.offsetWidth;el.classList.add('fl')}}});
+ const used=p.td*(1+p.rr/100)+p.qc,bought=used/Math.max(.01,1-p.ws/100),rows=[['Анализы пациентов',p.td,0],['Повторы',p.td*p.rr/100,1],['Контроли и калибровки',p.qc,1],['Списание',bought-used,1]];
+ $('lsplit').innerHTML=rows.map(([l,v,g])=>`<div><span>${l}</span><b>${Math.round(v/bought*100)}%</b><i class="${g?'g':''}" style="width:${Math.max(2,v/bought*100).toFixed(1)}%"></i></div>`).join('');
+ const y1=b.n.slice(0,12),mx=Math.max(...y1),mn0=Math.min(...y1)*.85,av=N1/12;
+ $('lbars').innerHTML=y1.map((v,i)=>`<div class="${v<av*.97?'lo':''}" style="height:${(15+85*(v-mn0)/(mx-mn0||1)).toFixed(1)}%" title="${MN[i]}: ${Math.round(v)}"></div>`).join('');
+ $('lmlab').innerHTML=MN.map(m=>`<span>${m}</span>`).join('');
+ chart([b,rt],'lcum',['#9B1C31','var(--mute)'],[0,1]);
+ const d3=b.c[35]-rt.c[35],buyBetter=d3>=0;
+ $('lver').innerHTML=`За 3 года <b>${buyBetter?'покупка':'«аппарат за реагенты»'}</b> выгоднее примерно на <b>${mln(Math.abs(d3))} сум</b>. ${buyBetter?'Но «аппарат за реагенты» не требует вложений на старте и снижает риск, если поток пациентов пока не ясен.':'При таком потоке переплата за реагенты меньше, чем стоимость покупки аппарата.'}`;
+ const pct=p.rg?Math.round((real/p.rg-1)*100):0;
+ const MF=['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'],hiM=y1.indexOf(Math.max(...y1)),loM=y1.indexOf(Math.min(...y1));
+ $('lsum').textContent=`Срок окупаемости анализатора — ${pbt(b)} Реальная цена реагента на один анализ — ${fmt(real)} сум, на ${pct}% выше прайса: часть реагента уходит на контроли, повторы и списание. Лаборатория начинает зарабатывать от ${den>0?Math.ceil(be):'—'} анализов в день — ниже этого порога аппарат работает в убыток. ${buyBetter?'Покупать выгоднее, чем брать аппарат за реагенты.':'Модель «аппарат за реагенты» выгоднее покупки.'} Больше всего анализов в первый год — в ${MF[hiM]}, меньше всего — в ${MF[loM]}.`;
+ const w=(lab,src,q)=>{const r=lrun(q);const d=(r.pb||37)-(b.pb||37),rr=r.rc.slice(0,12).reduce((a,x)=>a+x,0)/r.n.slice(0,12).reduce((a,x)=>a+x,0),dp=r.c[11]+r.cost-prof;return`<div><b class="${d>0?'up':''}">${pbt(r)}</b><span>${lab}${d>0?` · +${d} мес.`:''}</span><span>${src}. Прибыль за год: ${dp<0?'−':'+'}${mln(Math.abs(dp))} сум, реагент ${fmt(rr)} сум</span></div>`};
+ $('lwi').innerHTML=[w('Списание реагентов 15%','малый поток, реагент истекает после вскрытия',{...p,ws:15}),w('Реагенты подорожают на 15%','поставщик поднял цены',{...p,rg:p.rg*1.15}),w('Курс доллара вырастет на 10%','анализатор и сервис дорожают в сумах',{...p,fx:p.fx*1.1}),w('Загрузка на 20% ниже','меньше направлений от врачей',{...p,td:p.td*.8})].join('');
+ finm((q,N)=>lrun(q,'buy',1,N),p,'lfin',num('ldr'));
+ window._lab={p,b,prof,real};
+}
+$('lseg').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;LS=+x.dataset.s;[...$('lseg').children].forEach(y=>y.setAttribute('aria-pressed',y===x));ldraw()});
+$('lram').addEventListener('change',ldraw);
+tseg('ltax',v=>LTX=v,()=>ldraw());
+$('lorder').addEventListener('click',e=>{const l=window._lab;if(!l)return;const p=l.p;const tg=window.Telegram?.WebApp;if(tg){e.preventDefault();tg.openTelegramLink(e.currentTarget.href)}
+ copy(`Здравствуйте, Азиза! Хочу точный расчёт по анализатору и реагентам.\nАнализатор: $${fmt(p.price)}, ${p.td} анализов в день, цена анализа ${fmt(p.pp)} сум, реагент ${fmt(p.rg)} сум.\nДемо-расчёт: окупаемость ${pbt(l.b)}, реальная цена реагента ${fmt(l.real)} сум.`)});
+try{const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}}catch(e){}
+route();
+}
+</script>
+</body>
+</html>
