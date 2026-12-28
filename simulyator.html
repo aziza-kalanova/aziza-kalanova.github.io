@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Что будет с прибылью за год?</title>
+<meta name="claude:search" content="Симулятор клиники на год: реклама, скидка на услугу, аренда и зарплаты, новая услуга. Прибыль по месяцам пересчитывается сразу. Русский и узбекский.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#002244;--ink:#0f1b2d;--mut:#55657a;--line:#d5deea;--soft:#f1f5fb;--blue:#0b5c9e;--amb:#ffc23d;--red:#c0321f;--grn:#17774a;--unk:#8a5a00}
+html{scroll-padding:16px 0 110px}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.45 Inter,system-ui,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:0 18px}
+.top{display:flex;align-items:center;gap:10px;min-height:60px}
+.back{border:0;background:none;color:var(--blue);font:500 16px Inter,sans-serif;padding:10px 12px 10px 0;cursor:pointer;min-height:44px}
+.lang{margin-left:auto;display:flex;background:var(--soft);border-radius:10px;padding:3px}
+.lang button{border:0;background:none;color:var(--mut);font:500 14px Inter,sans-serif;padding:9px 12px;border-radius:8px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--navy);color:#fff}
+.pr{display:flex;gap:5px}.pr i{flex:1;height:5px;border-radius:3px;background:var(--line)}.pr i.on{background:var(--amb)}
+main.w{padding:24px 18px 130px}
+h1{font-size:29px;line-height:1.14;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance;outline:0}
+.lead{color:var(--mut);margin:0 0 20px}
+.src{display:inline-block;font-size:14px;font-weight:500;border-radius:8px;padding:5px 10px;background:var(--soft);color:var(--mut);margin:0 0 14px}
+.src.fc{background:#fff1cc;color:#6b4700}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border-radius:14px;border:2px solid var(--navy);background:#fff;color:var(--navy);font:700 17px Inter,sans-serif;padding:12px 16px;cursor:pointer;text-align:center;margin-bottom:10px}
+.btn.p{background:var(--navy);color:#fff}.btn.go{background:var(--amb);border-color:var(--amb);color:var(--ink);font-size:18px;margin:0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:5}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible,label.btn:focus-within{outline:3px solid #6fb1ea;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+details{border-top:1px solid var(--line);margin-top:14px}summary{cursor:pointer;color:var(--blue);font-weight:500;padding:14px 0;min-height:44px}
+details p{margin:0 0 12px;color:var(--mut);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:12px;font-variant-numeric:tabular-nums}th{text-align:left;color:var(--mut);font-weight:500;font-size:14px;padding:6px 0}td{padding:8px 0;border-top:1px solid var(--line)}th:last-child,td:last-child{text-align:right}
+textarea{width:100%;height:100px;border:1px solid #9fb0c4;border-radius:12px;padding:10px;font:14px ui-monospace,monospace;margin-bottom:8px}
+.f{display:grid;grid-template-columns:1fr 132px;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.f b{font-weight:500;display:block;overflow-wrap:anywhere}.f small,.m{color:var(--mut);font-size:14px}
+.in{position:relative}.in input,select{width:100%;height:50px;border:1.5px solid #9fb0c4;border-radius:12px;padding:0 48px 0 13px;font:700 18px Inter,sans-serif;color:var(--ink);background:#fff}
+select{padding:0 8px;font-weight:500;font-size:16px}.in i{position:absolute;right:12px;top:14px;font-style:normal;color:var(--mut);font-size:15px;pointer-events:none}
+.ask{background:#fff6de;border-radius:14px;padding:16px;margin:18px 0}.ask p{margin:0 0 12px}.ask .btn:last-child{margin:0}
+.err{background:#fdecea;color:#8c1d10;border-radius:12px;padding:12px 14px;margin:14px 0;font-size:16px}
+
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}.chips small{display:block;font-size:15px;font-weight:400}.chips button[aria-pressed=true]{background:var(--navy)!important;border-color:var(--navy)!important;color:#fff!important}.chips button,.sc button{border:1.5px solid #9fb0c4;background:#fff;border-radius:12px;min-height:50px;font:700 17px Inter,sans-serif;color:var(--ink);cursor:pointer}
+
+.big{font-size:52px;line-height:1.05;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:4px 0 6px}
+.bads{color:var(--red)}.goods{color:var(--grn)}
+.say{font-size:18px;margin:0 0 24px}
+.r{padding:14px 0;border-top:1px solid var(--line)}
+.rh{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.rh b{font-weight:700;overflow-wrap:anywhere}.rh span{font-weight:800;font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.t{height:14px;border-radius:4px;background:var(--soft);margin:8px 0 6px;overflow:hidden}.t i{display:block;height:100%;width:0;border-radius:4px;background:#8fa3ba;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.t i.g{background:var(--grn)}.t i.b{background:var(--red)}.t i.u{background:#c98a12}.t i.n{background:var(--blue)}
+.tag{font-size:14px!important;font-weight:700!important;color:#fff;border-radius:8px;padding:4px 10px;background:var(--blue)}.tag.bad{background:var(--red)}.tag.good{background:var(--grn)}.tag.unk,.tag.few{background:var(--unk)}
+.two{display:grid;grid-template-columns:76px 1fr 86px;gap:8px;align-items:center;font-size:15px}.two .t{margin:4px 0}.two b{text-align:right;font-variant-numeric:tabular-nums}
+.calc{text-align:center;padding:90px 0;font-weight:500;color:var(--mut)}.cb{height:8px;max-width:260px;margin:0 auto 16px;background:var(--line);border-radius:4px;overflow:hidden}.cb i{display:block;height:100%;width:0;background:var(--amb);transition:width .5s}
+.res{position:sticky;top:0;background:#fff;padding:8px 0 12px;border-bottom:1px solid var(--line);z-index:4}
+.res .big{font-size:44px;margin:0}.was{font-size:15px;color:var(--mut)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;font-size:15px}.kv b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.kv span{color:var(--mut)}.kv b .was{display:block;font-size:14px;font-weight:400}
+.g3{display:grid;grid-template-columns:1fr 92px 92px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-weight:500}.g3.h{font-size:14px;font-weight:400;color:var(--mut);align-items:end;line-height:1.2}.g3 input{width:100%;height:48px;border:1.5px solid #9fb0c4;border-radius:12px;text-align:center;font:700 18px Inter,sans-serif;color:var(--ink);background:#fff}
+.sc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 4px}.sc button{font-size:15px;font-weight:500;padding:8px}.sc button:first-child{grid-column:1/-1;background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--navy);cursor:pointer}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px;min-height:14px}.dots i{width:13px;height:13px;border-radius:50%;background:var(--navy)}.dots i.new{background:var(--amb)}.dots i.no{background:#fff;border:2px solid var(--red)}
+.warn{font-weight:500;margin:6px 0 0}.end{margin-top:26px;border-top:1px solid var(--line);padding-top:20px}.end a{color:var(--blue);font-weight:700;font-size:21px;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+h2{font-size:19px;margin:24px 0 2px}.sel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.sel button{border:1.5px solid #9fb0c4;background:#fff;border-radius:12px;min-height:54px;font:700 16px Inter,sans-serif;color:var(--ink);cursor:pointer;padding:8px}.sel button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}.sel.t3{grid-template-columns:repeat(3,1fr)}.sel.t3 button{font-size:15px;padding:6px}
+.f label b{font-weight:500}.bad1 input,.bad1 select{border-color:var(--red);border-width:2px}
+.mb{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:190px;margin:8px 0 2px}.mb div{position:relative}.mb i{position:absolute;left:0;right:0;background:var(--navy);border-radius:3px}.mb i.neg{background:var(--red)}.ml{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;font-size:13px;color:var(--mut);text-align:center}
+svg{display:block;width:100%;height:220px}svg text{font:13px Inter,sans-serif;fill:var(--mut)}
+.fi{display:grid;grid-template-columns:1fr auto;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:16px}.fi small{display:block;color:var(--mut);font-size:14px}.fi b{white-space:nowrap}.back{text-decoration:none;display:inline-flex;align-items:center}a.btn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}[hidden]{display:none!important}.up{position:relative;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center}.up input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}.tgo{display:none}.tg .tgo{display:block}
+main.w{padding:4px 18px 40px}.st{position:sticky;top:0;background:#fff;z-index:4;padding:6px 0 8px;border-bottom:1px solid var(--line)}
+.st .big{font-size:46px;margin:0}.dl{font-size:18px;font-weight:700;min-height:26px}.dl span{font-weight:400;color:var(--mut);font-size:15px}
+#ch{-webkit-tap-highlight-color:transparent;height:112px;touch-action:pan-y;cursor:pointer;margin-top:4px}.lg[hidden]{display:none}.lg{display:flex;gap:16px;font-size:14px;color:var(--mut);margin-top:2px}.lg i{display:inline-block;width:18px;height:0;border-top:3px solid var(--navy);vertical-align:middle;margin-right:6px}.lg i.o{border-top:3px dashed #8fa3ba}
+#mt{font-size:15px;color:var(--mut);min-height:22px;margin-top:4px}#mt b{color:var(--ink)}
+.c{border:1.5px solid #9fb0c4;border-radius:14px;margin-bottom:10px;overflow:hidden}.c.on{border:2px solid var(--navy)}
+.c>button{width:100%;border:0;background:#fff;color:var(--ink);font:700 18px Inter,sans-serif;text-align:left;padding:14px 16px;min-height:62px;display:flex;align-items:center;gap:12px;cursor:pointer}.c.on>button{background:var(--soft)}
+.c>button u{flex:none;width:46px;height:28px;border-radius:14px;background:#9fb0c4;position:relative;text-decoration:none;transition:background .2s}.c>button u:after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}.c.on>button u{background:var(--navy)}.c.on>button u:after{left:21px}
+.c>button span{flex:1}.c>button em{font-style:normal;font-size:16px;white-space:nowrap}.c .bd{padding:2px 16px 14px}.c .r:first-child{border-top:0}
+.gs{background:#fff1cc;color:#6b4700;border-radius:10px;padding:10px 12px;font-size:15px;margin-top:10px}.gs b{display:block}.sel.t3{margin:8px 0 0}.sel.t3 button{min-height:48px;background:#fff}.sel.t3 button[aria-pressed=true]{background:var(--navy)}
+.r select{margin-top:6px}td{text-align:right}td:first-child{text-align:left}th{text-align:right}th:first-child{text-align:left}</style>
+<script async src="https://telegram.org/js/telegram-web-app.js" onload="try{const w=Telegram.WebApp;w.ready();w.expand();w.disableVerticalSwipes&&w.disableVerticalSwipes()}catch(e){}"></script>
+</head>
+<body>
+<div class="w"><div class="top"><a class="back" id="home" href="index.html"></a><div class="lang"><button data-l="ru">Рус</button><button data-l="uz">Ўзб</button></div></div></div>
+<main class="w" id="app"></main>
+<script>
+const $=i=>document.getElementById(i);
+const T={ru:{home:'← К выбору',bk:'← К расчёту',ttl:'Что будет с прибылью за год?',ex:'Пример, условные данные',own:'Данные вашей клиники',was:'Прибыль за год, после вычета всех расходов',mln:'млн',ths:'тыс.',same:'Нажмите ниже, что хотите изменить',vs:'к прибыли без изменений',lo:'как сейчас',ln:'с вашими решениями',tap:'Коснитесь графика, чтобы увидеть месяц.',mo:(m,a,b)=>`<b>${m}:</b> было бы ${a}, станет <b>${b} млн</b>`,mo0:(m,a)=>`<b>${m}:</b> ${a} млн`,
+q:'Что меняем?',ads:'Реклама',dis:'Скидка на услугу',cst:'Аренда и зарплаты',cs1:'Расходы каждого месяца',nw:'Новая услуга',yr:'за год',st:'Начать с месяца',as:'Это предположение, поменяйте его',
+aB:'Изменить бюджет в месяц',aN:x=>`сейчас ${x} млн`,aR:'Сколько пациентов приводит 1 млн',aH:'Чем больше бюджет, тем меньше людей приводит каждый следующий миллион.',aO:(n,x)=>n>0?`Придёт ещё около <b>${n} ${pl(n,'пациента','пациентов','пациентов')}</b> в месяц.`:n<0?`Потеряете около <b>${-n} ${pl(-n,'пациента','пациентов','пациентов')}</b> в месяц.`:'Бюджет не меняется.',
+dS:'Какая услуга',dD:'Скидка',dK:'Сколько людей придёт из-за скидки',dk:['Мало','Средне','Много'],dO:(a,b)=>`По этому предположению придёт на <b>${a}%</b> больше. Чтобы скидка окупилась, нужно <b>на ${b}%</b> больше.`,dX:'С такой скидкой услуга не приносит денег, сколько бы людей ни пришло.',
+rent:'Аренда',sal:'Зарплаты',all:'Все расходы месяца',cN:(a,b)=>`${a} → ${b} млн в месяц`,
+nP:'Цена новой услуги',nV:'Пациентов в месяц, когда всё наладится',nR:'За сколько месяцев наберёте пациентов',nM:'Материалы на одного пациента',nC:'Новые расходы в месяц',nCh:'врач, медсестра, кабинет',mm:n=>`${n} мес.`,nO:x=>x?`Самый трудный месяц: услуга даёт минус <b>${x} млн</b>, пока пациентов мало.`:'Услуга с первого месяца не в минусе.',nA:'Если нужен аппарат, его цена сюда не входит.',nAl:'Посчитать аппарат',
+rk:(a,b)=>`Если пациентов будет на 10% меньше или больше: от ${a} до ${b} млн за год.`,neg:(n)=>`Месяцев с убытком: ${n}.`,rs:'Сбросить всё',tb:'Прибыль по месяцам, млн сум',t1:'Месяц',t2:'Как сейчас',t3:'С решениями',how:'Как это посчитано?',howt:'Число пациентов, цены, сезон, Рамадан, проценты врачам, материалы, налог и расходы те же, что в калькуляторе прибыли. Рост клиники сам по себе не закладываем. Как люди ответят на скидку или рекламу, заранее не знает никто, поэтому это ваши предположения. Прогноз, а не гарантия.',cta:'Хотите увидеть так свою клинику?',ctb:'Впишите свои числа или позвоните: посчитаем по таблице из вашей CRM.',go:'Посчитать мою клинику',
+M:['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь']},
+uz:{home:'← Танловга',bk:'← Ҳисобга',ttl:'Бир йилда фойда қандай ўзгаради?',ex:'Мисол, шартли маълумотлар',own:'Клиникангиз маълумотлари',was:'Йиллик фойда, барча харажатлар айирилгандан кейин',mln:'млн',ths:'минг',same:'Нимани ўзгартирмоқчисиз? Пастдан танланг',vs:'ўзгаришсиз ҳолатга нисбатан',lo:'ҳозиргидек',ln:'қарорларингиз билан',tap:'Ойни кўриш учун графикка тегинг.',mo:(m,a,b)=>`<b>${m}:</b> ${a} бўларди, <b>${b} млн</b> бўлади`,mo0:(m,a)=>`<b>${m}:</b> ${a} млн`,
+q:'Нимани ўзгартирамиз?',ads:'Реклама',dis:'Хизматга чегирма',cst:'Ижара ва ойликлар',cs1:'Ҳар ойлик харажатлар',nw:'Янги хизмат',yr:'йилига',st:'Қайси ойдан бошлаймиз',as:'Бу тахмин, уни ўзгартиринг',
+aB:'Ойлик бюджетни ўзгартириш',aN:x=>`ҳозир ${x} млн`,aR:'1 млн сўм нечта бемор олиб келади',aH:'Бюджет ошгани сари ҳар бир кейинги миллион камроқ одам олиб келади.',aO:n=>n>0?`Ойига яна тахминан <b>${n} бемор</b> келади.`:n<0?`Ойига тахминан <b>${-n} бемор</b> йўқотасиз.`:'Бюджет ўзгармайди.',
+dS:'Қайси хизмат',dD:'Чегирма',dK:'Чегирма туфайли қанча одам келади',dk:['Кам','Ўртача','Кўп'],dO:(a,b)=>`Бу тахминга кўра <b>${a}%</b> кўп одам келади. Чегирма қопланиши учун <b>${b}%</b> кўп одам керак.`,dX:'Бундай чегирма билан қанча одам келмасин, хизмат пул келтирмайди.',
+rent:'Ижара',sal:'Ойликлар',all:'Ойлик барча харажатлар',cN:(a,b)=>`ойига ${a} → ${b} млн`,
+nP:'Янги хизмат нархи',nV:'Иш йўлга тушганда ойига беморлар',nR:'Беморлар неча ойда йиғилади',nM:'Битта беморга материаллар',nC:'Ойлик янги харажатлар',nCh:'шифокор, ҳамшира, хона',mm:n=>`${n} ой`,nO:x=>x?`Энг қийин ой: бемор кам пайтда хизмат <b>${x} млн</b> зарар беради.`:'Хизмат биринчи ойдан зарар бермайди.',nA:'Тиббий аппарат керак бўлса, унинг нархи бу ерга кирмайди.',nAl:'Аппаратни ҳисоблаш',
+rk:(a,b)=>`Беморлар 10% кам ёки кўп бўлса: йилига ${a} дан ${b} млн гача.`,neg:n=>`Зарар бўладиган ойлар: ${n} та.`,rs:'Ҳаммасини бекор қилиш',tb:'Ойлар бўйича фойда, млн сўм',t1:'Ой',t2:'Ҳозиргидек',t3:'Қарорлар билан',how:'Бу қандай ҳисобланган?',howt:'Беморлар сони, нархлар, мавсум, Рамазон, шифокор фоизи, материаллар, солиқ ва харажатлар фойда калькуляторидагидек. Клиниканинг ўз-ўзидан ўсиши ҳисобга олинмаган. Одамлар чегирма ёки рекламага қандай жавоб беришини олдиндан ҳеч ким билмайди, шунинг учун булар сизнинг тахминларингиз. Бу прогноз, кафолат эмас.',cta:'Ўз клиникангизни шундай кўришни хоҳлайсизми?',ctb:'Ўз рақамларингизни ёзинг ёки қўнғироқ қилинг: CRMдан олинган жадвал бўйича ҳисоблаб берамиз.',go:'Клиникамни ҳисоблаш',
+M:['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь']}};
+let L='ru';try{L=localStorage.getItem('lang')==='uz'?'uz':'ru'}catch(e){}
+const pl=(n,a,b,c)=>{const x=n%10,y=n%100;return x===1&&y!==11?a:x>1&&x<5&&(y<12||y>14)?b:c};
+const nf=(x,d=0)=>(+x.toFixed(d)||0).toLocaleString('ru-RU',{maximumFractionDigits:d}).replace('-','−'),ml=x=>nf(x/1e6,Math.abs(x)<99.5e6?1:0),sg=x=>(Math.round(x/1e5)>0?'+':'')+ml(x),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RMo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const RD=[['2023-03-23','2023-04-20'],['2024-03-11','2024-04-09'],['2025-03-01','2025-03-29'],['2026-02-18','2026-03-19'],['2027-02-08','2027-03-09'],['2028-01-28','2028-02-26'],['2029-01-16','2029-02-14'],['2030-01-05','2030-02-03'],['2030-12-26','2031-01-24'],['2031-12-15','2032-01-13'],['2032-12-04','2033-01-02']].map(a=>a.map(Date.parse));
+const ram=(y,m)=>{const a=Date.UTC(y,m,1),z=Date.UTC(y,m+1,1),D=864e5;return RD.reduce((s,[p,q])=>s+Math.max(0,Math.min(z,q+D)-Math.max(a,p)),0)/(z-a)};
+/* Клиника: своя (передана из калькулятора прибыли) или пример. ws — сезонные веса 12 месяцев, a — доля оплаты после врача и налога */
+const EXB={"y":2024,"m":11,"N":24,"v":908,"p":182000,"eff":[-0.0465,-0.0892,-0.0164,0.0704,0.0659,-0.0767,-0.071,-0.0719,-0.0004,0.1197,0.1049,0.0113],"sv":[["Приём терапевта",0.1958,200000],["Приём гинеколога",0.1449,250000],["УЗИ брюшной полости",0.164,180000],["Приём невролога",0.1063,250000],["Приём кардиолога",0.1257,200000],["ЭхоКГ",0.0581,215000],["Общий анализ крови",0.123,65000],["ЭКГ",0.0823,60000]]};
+function example(){const E=EXB,n=new Date(),wt=t=>(1+E.eff[t%12])*(1-.08*ram(Math.floor(t/12),t%12)),t0=n.getFullYear()*12+n.getMonth()+1,e=E.y*12+E.m+E.N;let k=0;for(let i=1;i<=12;i++)k+=wt(e-i)/12;const a=1-.3-12/112;return{own:0,m0:t0%12,ws:Array.from({length:12},(_,i)=>wt(t0+i)/k),v:E.v,p:E.p,a,mat:15e3,fix:60e6,tp:false,ads:5e6,cost:[['rent',20e6],['sal',30e6]],sv:E.sv.map(([n,q,p])=>[n,q,p,a,15e3])}}
+let S=null;try{S=JSON.parse(sessionStorage.getItem('sim'))}catch(e){}if(!S||!S.ws)S=example();
+const mg=S.p*S.a-S.mat,R1=x=>Math.max(1,Math.round(x));
+const ui=Math.max(0,S.sv.findIndex(s=>/узи/i.test(s[0]||''))),aMax=Math.max(20,Math.ceil(S.fix/1e6*.3/5)*5);
+const D0=()=>({ads:{on:0,st:0,b:5,r:20},dis:{on:0,st:0,s:ui,d:20,k:1},cst:{on:0,st:0,c:S.cost.map((_,i)=>i===S.cost.length-1?10:0)},nw:{on:0,st:0,p:250,v:90,r:4,m:20,c:8}});
+let X=D0(),sel=-1;
+const K=[.5,1,2];
+/* Что каждое решение добавляет или отнимает в месяце i (g — сколько месяцев прошло после старта) */
+const adn=()=>{const x=X.ads,C=S.v*.25;return x.b>=0?C*(1-Math.exp(-x.b*x.r/C)):-Math.min(S.v*.5,-x.b*x.r)};
+const EF={
+ ads:(w,g,u)=>adn()*w*u*(g?1:.5)*mg-X.ads.b*1e6,
+ dis:(w,g,u)=>{const[,q,p,a,m]=S.sv[X.dis.s],d=X.dis.d/100,v=S.v*q*w*u;return v*((1+K[X.dis.k]*d)*(p*(1-d)*a-m)-(p*a-m))},
+ cst:()=>-S.cost.reduce((s,[,x],i)=>s+x*X.cst.c[i]/100,0),
+ nw:(w,g,u)=>{const x=X.nw;return x.v*w*u*Math.min(1,(g+1)/x.r)*(x.p*1e3*S.a-x.m*1e3)-x.c*1e6}};
+const eff=(k,u=1)=>S.ws.map((w,i)=>i<X[k].st?0:EF[k](w,i-X[k].st,u));
+const sum=a=>a.reduce((s,x)=>s+x,0),tax=a=>{const s=sum(a);return S.tp&&s>0?a.map(x=>x*.85):a};
+const raw=(u=1)=>S.ws.map(w=>S.v*u*w*mg-S.fix),B=tax(raw());
+const run=(u=1)=>{const y=raw(u);for(const k in X)if(X[k].on)eff(k,u).forEach((e,i)=>y[i]+=e);return tax(y)};
+const only=k=>{const y=raw();eff(k).forEach((e,i)=>y[i]+=e);return sum(tax(y))-sum(B)};
+let shown=null,raf=0;
+function num(v){const el=$('n'),t=T[L].mln,f=x=>{el.textContent=nf(x/1e6)+' '+t};cancelAnimationFrame(raf);const a=shown??v;shown=v;if(RMo||a===v)return f(v);const t0=performance.now();(function q(n){const u=Math.min(1,Math.max(0,(n-t0)/450));f(a+(v-a)*(1-(1-u)**3));if(u<1)raf=requestAnimationFrame(q)})(t0)}
+function draw(){const t=T[L],y=run(),any=Object.values(X).some(x=>x.on),s=sum(y),d=s-sum(B);num(s);$('n').className='big'+(s<0?' bads':'');
+ $('dl').innerHTML=any?`<b class="${d<0?'bads':'goods'}">${sg(d)} ${t.mln}</b> <span>${t.vs}</span>`:`<span>${t.same}</span>`;
+ const W=354,H=112,pb=18,all=[...y,...B,0],mx=Math.max(...all),mn=Math.min(...all),px=i=>8+i*(W-16)/11,py=v=>6+(mx-v)/(mx-mn||1)*(H-pb-12),pt=a=>a.map((v,i)=>(i?'L':'M')+px(i).toFixed(1)+' '+py(v).toFixed(1)).join('');
+ const i=sel;$('ch').innerHTML=`<line x1="0" x2="${W}" y1="${py(0)}" y2="${py(0)}" stroke="${mn<0?'#c0321f':'#d5deea'}" stroke-width="1"/>${i>=0?`<line x1="${px(i)}" x2="${px(i)}" y1="0" y2="${H-pb}" stroke="#9fb0c4"/>`:''}${any?`<path d="${pt(B)}" fill="none" stroke="#8fa3ba" stroke-width="2" stroke-dasharray="5 4"/>`:''}<path d="${pt(y)}" fill="none" stroke="#002244" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${y.map((v,j)=>v<0||j===i?`<circle cx="${px(j)}" cy="${py(v)}" r="4.5" fill="${v<0?'#c0321f':'#002244'}" stroke="#fff" stroke-width="2"/>`:'').join('')}${y.map((_,j)=>`<text x="${px(j)}" y="${H-3}" text-anchor="middle"${j===i?' style="font-weight:700;fill:#0f1b2d"':''}>${t.M[(S.m0+j)%12][0].toUpperCase()}</text>`).join('')}`;
+ $('lo').parentNode.hidden=!any;$('mt').innerHTML=i<0?t.tap:any?t.mo(cap(t.M[(S.m0+i)%12]),ml(B[i]),ml(y[i])):t.mo0(cap(t.M[(S.m0+i)%12]),ml(B[i]));
+ const ng=y.filter(v=>v<0).length;$('rk').innerHTML=t.rk(nf(sum(run(.9))/1e6),nf(sum(run(1.1))/1e6))+(ng?` <b class="bads">${t.neg(ng)}</b>`:'');
+ $('tb').innerHTML=y.map((v,j)=>`<tr><td>${t.M[(S.m0+j)%12]}</td><td>${ml(B[j])}</td><td class="${v<0?'bads':''}">${ml(v)}</td></tr>`).join('');
+ for(const k in X)if(X[k].on){const o=only(k),e=$('e_'+k);e.textContent=sg(o)+' '+t.mln;e.className=o<0?'bads':'goods'}
+ lab()}
+const cap=s=>s[0].toUpperCase()+s.slice(1),put=(i,h)=>{const e=$(i);if(e)e.innerHTML=h};
+function lab(){const t=T[L],a=X.ads,d=X.dis,n=X.nw;
+ put('v_b',(a.b>0?'+':'')+nf(a.b,1)+' '+t.mln);put('v_r',nf(a.r));put('o_ads',t.aO(Math.round(adn())));
+ if(S.sv.length){const[,,p,A,m]=S.sv[d.s],m0=p*A-m,m1=p*(1-d.d/100)*A-m;put('v_d',d.d+'%');put('o_dis',m1<=0||m0<=0?t.dX:t.dO(nf(K[d.k]*d.d),nf((m0/m1-1)*100)));}
+ S.cost.forEach(([,x],i)=>{put('v_c'+i,(X.cst.c[i]>0?'+':'')+nf(X.cst.c[i])+'%');put('s_c'+i,t.cN(ml(x),ml(x*(1+X.cst.c[i]/100))))});
+ put('v_np',nf(n.p)+' '+t.ths);put('v_nv',nf(n.v));put('v_nr',t.mm(n.r));put('v_nm',nf(n.m)+' '+t.ths);put('v_nc',nf(n.c,1)+' '+t.mln);if(n.on){const w=Math.min(...eff('nw').slice(n.st));put('o_nw',t.nO(w<-5e4?ml(-w):''))}}
+function show(){const t=T[L];document.documentElement.lang=L;document.title=t.ttl;$('home').textContent=S.own?t.bk:t.home;$('home').href=S.own?'cena.html':'index.html';document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+ const rg=(id,l,a,b,s,v,sub='')=>`<div class="r"><div class="rh"><label for="${id}"><b>${l}</b></label><span id="v_${id}"></span></div><input type="range" id="${id}" min="${a}" max="${b}" step="${s}" value="${v}">${sub?`<div class="m">${sub}</div>`:''}</div>`;
+ const stm=k=>`<div class="r"><label for="st_${k}"><b>${t.st}</b></label><select id="st_${k}">${S.ws.map((_,i)=>`<option value="${i}" ${X[k].st===i?'selected':''}>${t.M[(S.m0+i)%12]}</option>`).join('')}</select></div>`;
+ const bd={ads:()=>rg('b',t.aB,S.ads?-Math.floor(S.ads/1e6):0,aMax,.5,X.ads.b,t.aN(ml(S.ads)))+`<div class="gs"><b>${t.as}</b>`+rg('r',t.aR,2,60,1,X.ads.r)+`<p id="o_ads" style="margin:0 0 6px"></p>${t.aH}</div>`+stm('ads'),
+ dis:()=>`<div class="r"><label for="ds"><b>${t.dS}</b></label><select id="ds">${S.sv.map(([n,,p],i)=>`<option value="${i}" ${X.dis.s===i?'selected':''}>${esc(n)}, ${nf(p/1e3)} ${t.ths}</option>`).join('')}</select></div>`+rg('d',t.dD,5,50,5,X.dis.d)+`<div class="gs"><b>${t.as}</b>${t.dK}<div class="sel t3" id="dk">${t.dk.map((x,i)=>`<button data-v="${i}" aria-pressed="${i===X.dis.k}">${x}</button>`).join('')}</div><p id="o_dis" style="margin:10px 0 0"></p></div>`+stm('dis'),
+ cst:()=>S.cost.map(([k],i)=>rg('c'+i,t[k],-50,50,5,X.cst.c[i],`<span id="s_c${i}"></span>`)).join('')+stm('cst'),
+ nw:()=>rg('np',t.nP,50,1500,10,X.nw.p)+rg('nc',t.nC,0,40,1,X.nw.c,t.nCh)+rg('nm',t.nM,0,300,5,X.nw.m)+`<div class="gs"><b>${t.as}</b>`+rg('nv',t.nV,10,300,5,X.nw.v)+rg('nr',t.nR,1,12,1,X.nw.r)+`<p id="o_nw" style="margin:0"></p></div><p class="m" style="margin:10px 0 0">${t.nA} <a href="apparat.html" style="color:var(--blue)">${t.nAl}</a></p>`+stm('nw')};
+ const nm={ads:t.ads,dis:t.dis,cst:S.cost[0][0]==='all'?t.cs1:t.cst,nw:t.nw};
+ $('app').innerHTML=`<div class="st"><span class="src" style="margin:0 0 4px">${S.own?t.own:t.ex}</span><div class="was" style="font-size:15px;color:var(--mut)">${t.was}</div><div class="big" id="n"></div><div class="dl" id="dl" aria-live="polite"></div><svg id="ch" viewBox="0 0 354 112" preserveAspectRatio="none" role="img" aria-label="${t.tb}"></svg><div class="lg"><span id="lo"><i class="o"></i>${t.lo}</span><span id="lnn"><i></i>${t.ln}</span></div><div id="mt"></div></div><h2 style="margin:16px 0 10px">${t.q}</h2>`+['ads','dis','cst','nw'].map(k=>k==='dis'&&!S.sv.length?'':`<div class="c${X[k].on?' on':''}" id="c_${k}"><button data-k="${k}" role="switch" aria-checked="${!!X[k].on}"><u aria-hidden="true"></u><span>${nm[k]}</span><em id="e_${k}"></em></button>${X[k].on?`<div class="bd">${bd[k]()}</div>`:''}</div>`).join('')+`<p id="rk" style="font-size:16px;margin:16px 0"></p><button class="btn" id="rs">${t.rs}</button><details><summary>${t.tb}</summary><table><thead><tr><th>${t.t1}</th><th>${t.t2}</th><th>${t.t3}</th></tr></thead><tbody id="tb"></tbody></table></details><details><summary>${t.how}</summary><p>${t.howt}</p></details>`+(S.own?'':`<div class="end"><p style="margin:0 0 6px;font-weight:800;font-size:22px;line-height:1.2">${t.cta}</p><p style="margin:0 0 14px">${t.ctb}</p><a class="btn go" href="cena.html">${t.go}</a></div>`)+`<div class="end" style="border:0;margin:0"><a href="tel:+998977317179">+998 97 731 71 79</a></div>`;
+ document.querySelectorAll('.c>button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;X[k].on=X[k].on?0:1;const y=scrollY;show();scrollTo(0,y);const c=$('c_'+k);if(X[k].on){const top=$('app').querySelector('.st').getBoundingClientRect().bottom,r=c.getBoundingClientRect();if(r.top<top+6||r.top>innerHeight-220)scrollBy({top:r.top-top-10,behavior:RMo?'auto':'smooth'})}c.firstElementChild.focus({preventScroll:true})});
+ const on=(id,f)=>{const e=$(id);if(e)e.oninput=()=>{f(+e.value);draw()}};on('b',v=>X.ads.b=v);on('r',v=>X.ads.r=v);on('d',v=>X.dis.d=v);on('ds',v=>X.dis.s=v);S.cost.forEach((_,i)=>on('c'+i,v=>X.cst.c[i]=v));on('np',v=>X.nw.p=v);on('nv',v=>X.nw.v=v);on('nr',v=>X.nw.r=v);on('nm',v=>X.nw.m=v);on('nc',v=>X.nw.c=v);for(const k in X)on('st_'+k,v=>X[k].st=v);
+ if($('dk'))$('dk').onclick=e=>{const b=e.target.closest('button');if(!b)return;X.dis.k=+b.dataset.v;$('dk').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
+ $('rs').onclick=()=>{X=D0();sel=-1;show();scrollTo(0,0)};
+ const pk=e=>{const r=$('ch').getBoundingClientRect();sel=Math.max(0,Math.min(11,Math.round(((e.clientX-r.left)/r.width*354-8)/(338/11))));draw()};$('ch').onpointerdown=pk;$('ch').onpointermove=e=>{if(e.buttons||e.pointerType==='mouse')pk(e)};
+ $('home').onclick=()=>{if(S.own)try{sessionStorage.setItem('go','"sim"')}catch(e){}};draw()}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('lang',L)}catch(e){}const y=scrollY;show();scrollTo(0,y)});show();
+</script></body></html>

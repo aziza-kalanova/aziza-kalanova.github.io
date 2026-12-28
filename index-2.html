@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькуляторы для клиники</title>
+<meta name="claude:search" content="Стартовая страница трёх калькуляторов для клиник: прибыль от аппарата, окупаемость рекламы и цена приёма. Человек выбирает один вопрос. Русский и узбекский.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#002244;--ink:#0f1b2d;--mut:#55657a;--line:#d5deea;--soft:#f1f5fb;--blue:#0b5c9e;--amb:#ffc23d;--red:#c0321f;--grn:#17774a;--unk:#8a5a00}
+html{scroll-padding:16px 0 110px}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.45 Inter,system-ui,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:0 18px}
+.top{display:flex;align-items:center;gap:10px;min-height:60px}
+.back{border:0;background:none;color:var(--blue);font:500 16px Inter,sans-serif;padding:10px 12px 10px 0;cursor:pointer;min-height:44px}
+.lang{margin-left:auto;display:flex;background:var(--soft);border-radius:10px;padding:3px}
+.lang button{border:0;background:none;color:var(--mut);font:500 14px Inter,sans-serif;padding:9px 12px;border-radius:8px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--navy);color:#fff}
+.pr{display:flex;gap:5px}.pr i{flex:1;height:5px;border-radius:3px;background:var(--line)}.pr i.on{background:var(--amb)}
+main.w{padding:24px 18px 130px}
+h1{font-size:29px;line-height:1.14;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance;outline:0}
+.lead{color:var(--mut);margin:0 0 20px}
+.src{display:inline-block;font-size:14px;font-weight:500;border-radius:8px;padding:5px 10px;background:var(--soft);color:var(--mut);margin:0 0 14px}
+.src.fc{background:#fff1cc;color:#6b4700}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border-radius:14px;border:2px solid var(--navy);background:#fff;color:var(--navy);font:700 17px Inter,sans-serif;padding:12px 16px;cursor:pointer;text-align:center;margin-bottom:10px}
+.btn.p{background:var(--navy);color:#fff}.btn.go{background:var(--amb);border-color:var(--amb);color:var(--ink);font-size:18px;margin:0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:5}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible,label.btn:focus-within{outline:3px solid #6fb1ea;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+details{border-top:1px solid var(--line);margin-top:14px}summary{cursor:pointer;color:var(--blue);font-weight:500;padding:14px 0;min-height:44px}
+details p{margin:0 0 12px;color:var(--mut);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:12px;font-variant-numeric:tabular-nums}th{text-align:left;color:var(--mut);font-weight:500;font-size:14px;padding:6px 0}td{padding:8px 0;border-top:1px solid var(--line)}th:last-child,td:last-child{text-align:right}
+textarea{width:100%;height:100px;border:1px solid #9fb0c4;border-radius:12px;padding:10px;font:14px ui-monospace,monospace;margin-bottom:8px}
+.f{display:grid;grid-template-columns:1fr 132px;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.f b{font-weight:500;display:block;overflow-wrap:anywhere}.f small,.m{color:var(--mut);font-size:14px}
+.in{position:relative}.in input,select{width:100%;height:50px;border:1.5px solid #9fb0c4;border-radius:12px;padding:0 48px 0 13px;font:700 18px Inter,sans-serif;color:var(--ink);background:#fff}
+select{padding:0 8px;font-weight:500;font-size:16px}.in i{position:absolute;right:12px;top:14px;font-style:normal;color:var(--mut);font-size:15px;pointer-events:none}
+.ask{background:#fff6de;border-radius:14px;padding:16px;margin:18px 0}.ask p{margin:0 0 12px}.ask .btn:last-child{margin:0}
+.err{background:#fdecea;color:#8c1d10;border-radius:12px;padding:12px 14px;margin:14px 0;font-size:16px}
+
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}.chips small{display:block;font-size:15px;font-weight:400}.chips button[aria-pressed=true]{background:var(--navy)!important;border-color:var(--navy)!important;color:#fff!important}.chips button,.sc button{border:1.5px solid #9fb0c4;background:#fff;border-radius:12px;min-height:50px;font:700 17px Inter,sans-serif;color:var(--ink);cursor:pointer}
+
+.big{font-size:52px;line-height:1.05;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:4px 0 6px}
+.bads{color:var(--red)}.goods{color:var(--grn)}
+.say{font-size:18px;margin:0 0 24px}
+.r{padding:14px 0;border-top:1px solid var(--line)}
+.rh{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.rh b{font-weight:700;overflow-wrap:anywhere}.rh span{font-weight:800;font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.t{height:14px;border-radius:4px;background:var(--soft);margin:8px 0 6px;overflow:hidden}.t i{display:block;height:100%;width:0;border-radius:4px;background:#8fa3ba;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.t i.g{background:var(--grn)}.t i.b{background:var(--red)}.t i.u{background:#c98a12}.t i.n{background:var(--blue)}
+.tag{font-size:14px!important;font-weight:700!important;color:#fff;border-radius:8px;padding:4px 10px;background:var(--blue)}.tag.bad{background:var(--red)}.tag.good{background:var(--grn)}.tag.unk,.tag.few{background:var(--unk)}
+.two{display:grid;grid-template-columns:76px 1fr 86px;gap:8px;align-items:center;font-size:15px}.two .t{margin:4px 0}.two b{text-align:right;font-variant-numeric:tabular-nums}
+.calc{text-align:center;padding:90px 0;font-weight:500;color:var(--mut)}.cb{height:8px;max-width:260px;margin:0 auto 16px;background:var(--line);border-radius:4px;overflow:hidden}.cb i{display:block;height:100%;width:0;background:var(--amb);transition:width .5s}
+.res{position:sticky;top:0;background:#fff;padding:8px 0 12px;border-bottom:1px solid var(--line);z-index:4}
+.res .big{font-size:44px;margin:0}.was{font-size:15px;color:var(--mut)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;font-size:15px}.kv b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.kv span{color:var(--mut)}.kv b .was{display:block;font-size:14px;font-weight:400}
+.g3{display:grid;grid-template-columns:1fr 92px 92px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-weight:500}.g3.h{font-size:14px;font-weight:400;color:var(--mut);align-items:end;line-height:1.2}.g3 input{width:100%;height:48px;border:1.5px solid #9fb0c4;border-radius:12px;text-align:center;font:700 18px Inter,sans-serif;color:var(--ink);background:#fff}
+.sc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 4px}.sc button{font-size:15px;font-weight:500;padding:8px}.sc button:first-child{grid-column:1/-1;background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--navy);cursor:pointer}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px;min-height:14px}.dots i{width:13px;height:13px;border-radius:50%;background:var(--navy)}.dots i.new{background:var(--amb)}.dots i.no{background:#fff;border:2px solid var(--red)}
+.warn{font-weight:500;margin:6px 0 0}.end{margin-top:26px;border-top:1px solid var(--line);padding-top:20px}.end a{color:var(--blue);font-weight:700;font-size:21px;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.hero{background:var(--navy);color:#fff;padding-bottom:30px}.hero h1{color:#fff;font-size:34px;margin-top:18px}.hero p{color:#d3dfef;font-size:18px;margin:0}
+.hero .lang{background:#0e3358}.hero .lang button{color:#c4d3e8}.hero .lang button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.ch{display:grid;grid-template-columns:1fr 28px;align-items:center;gap:12px;width:100%;text-decoration:none;color:var(--ink);background:var(--soft);border-radius:18px;padding:22px 20px;margin-bottom:12px}
+.ch b{display:block;font-size:23px;line-height:1.2;font-weight:800;letter-spacing:-.01em;margin-bottom:6px}.ch span{color:var(--mut);font-size:16px}.ch i{font-style:normal;font-size:30px;color:var(--blue);text-align:right}.ch:hover{background:#e6eef9}
+td{text-align:left!important;vertical-align:top;padding-right:8px}th{text-align:left!important}main.w{padding-bottom:40px}</style>
+<script async src="https://telegram.org/js/telegram-web-app.js" onload="try{const w=Telegram.WebApp;w.ready();w.expand();w.disableVerticalSwipes&&w.disableVerticalSwipes()}catch(e){}"></script>
+</head>
+<body>
+<div class="hero"><div class="w"><div class="top"><div class="lang"><button data-l="ru">Рус</button><button data-l="uz">Ўзб</button></div></div><h1 id="h"></h1><p id="s"></p></div></div>
+<main class="w"><a class="ch" id="smb" href="simulyator.html" style="background:var(--amb);margin-bottom:26px"><div><b id="z1"></b><span id="z2" style="color:var(--ink)"></span></div><i aria-hidden="true" style="color:var(--ink)">→</i></a><h2 id="q" style="font-size:20px;margin:0 0 14px"></h2>
+<a class="ch" href="apparat.html"><div><b id="a1"></b><span id="a2"></span></div><i aria-hidden="true">→</i></a>
+<a class="ch" href="reklama.html"><div><b id="r1"></b><span id="r2"></span></div><i aria-hidden="true">→</i></a>
+<a class="ch" href="cena.html"><div><b id="c1"></b><span id="c2"></span></div><i aria-hidden="true">→</i></a>
+<details><summary id="d"></summary><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></details>
+<div class="end"><p style="margin:0 0 4px" id="e"></p><a href="tel:+998977317179">+998 97 731 71 79</a><p class="m" id="n"></p></div></main>
+<script>
+const T={ru:{h:'Бухгалтерия показывает, какая прибыль была. Мы считаем, какая прибыль будет.',s:'Наши калькуляторы помогают руководителю клиники принимать более выгодные управленческие решения.',z1:'Попробуйте на примере',z2:'Измените рекламу, скидку, зарплаты или добавьте услугу и сразу увидите прибыль за год',q:'Что хотите посчитать?',a1:'Сколько прибыли принесёт аппарат?',a2:'И через сколько месяцев вернутся вложенные деньги',r1:'Какая реклама окупается?',r2:'Во сколько обходится один приём и в какую рекламу лучше вложить деньги',c1:'Как изменится моя прибыль?',c2:'Какой будет прибыль (после вычета всех расходов) в следующем месяце и сколько должен стоить приём, чтобы зарабатывать больше',d:'Чем наши калькуляторы отличаются от бухгалтерии и CRM?',e:'Нужен разбор по данным вашей клиники?',n:'Расчёт независимый: мы не продаём оборудование.',th:['Кто','Что показывает'],tb:[['Бухгалтерия','сколько заработали'],['CRM','кто обратился и кто купил'],['Продавец аппарата','цену и свои обещания'],['Наши калькуляторы','выгодно ли решение и какой риск']]},
+uz:{h:'Бухгалтерия қанча фойда бўлганини кўрсатади. Биз эса келажакда, яъни кейинги ойда қанча фойда бўлишини ҳисоблаймиз.',s:'Калькуляторларимиз клиника раҳбарига фойдалироқ бошқарув қарорларини қабул қилиш имконини беради.',z1:'Мисолда синаб кўринг',z2:'Реклама, чегирма ёки ойликларни ўзгартиринг, янги хизмат қўшинг ва йиллик фойдани дарҳол кўринг',q:'Нимани ҳисобламоқчисиз?',a1:'Тиббий аппарат қанча фойда келтиради?',a2:'Сарфланган маблағ неча ойда қопланади',r1:'Қайси реклама қопланаяпти?',r2:'Битта қабул қанчага тушади ва пулни қайси реклама турига йўналтириш керак',c1:'Фойдам қандай ўзгаради?',c2:'Кейинги ойда фойда (барча харажатлар айирилгандан кейин) қанча бўлади ва кўпроқ фойда олиш учун қабул нархи қанча бўлиши керак',d:'Калькуляторларимизнинг бухгалтерия ва CRMдан фарқи нимада?',e:'Клиникангиз маълумотлари бўйича таҳлил керакми?',n:'Ҳисоб-китоб мустақил: биз ускуна сотмаймиз.',th:['Ким','Нимани кўрсатади'],tb:[['Бухгалтерия','қанча ишлаб топилганини'],['CRM','ким мурожаат қилгани ва ким тўлаганини'],['Аппарат сотувчиси','нархини ва ўз ваъдаларини'],['Бизнинг калькуляторлар','қарор фойдалими ва хавфи қанча эканини']]}};
+let L='ru';try{L=localStorage.getItem('lang')==='uz'?'uz':'ru'}catch(e){}
+function show(){const t=T[L];document.documentElement.lang=L;document.title=L==='uz'?'Клиника учун калькуляторлар':'Калькуляторы для клиники';for(const k of['h','s','z1','z2','q','a1','a2','r1','r2','c1','c2','d','e','n'])document.getElementById(k).textContent=t[k];document.getElementById('th').innerHTML=t.th.map(x=>`<th>${x}</th>`).join('');document.getElementById('tb').innerHTML=t.tb.map((r,i)=>`<tr${i===3?' style="font-weight:700"':''}><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L))}
+document.getElementById('smb').onclick=()=>{try{sessionStorage.removeItem('sim')}catch(e){}};
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('lang',L)}catch(e){}show()});show();
+</script></body></html>
